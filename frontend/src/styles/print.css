@@ -1,0 +1,40 @@
+/* Print specific CSS styles */
+@media print {
+  /* Hide all non-printable elements */
+  body * {
+    visibility: hidden;
+  }
+
+  /* Show only printable label container */
+  #printable-labels-area, #printable-labels-area * {
+    visibility: visible;
+  }
+
+  #printable-labels-area {
+    position: absolute;
+    left: 0;
+    top: 0;
+    width: 100%;
+    margin: 0;
+    padding: 0;
+    background: transparent;
+  }
+
+  /* Remove default margins and headers/footers in browser print */
+  @page {
+    margin: 0;
+    size: auto;
+  }
+
+  body {
+    background: #ffffff !important;
+    -webkit-print-color-adjust: exact !important;
+    print-color-adjust: exact !important;
+  }
+
+  /* Ensure items break pages cleanly */
+  .label-card {
+    break-inside: avoid;
+    page-break-inside: avoid;
+  }
+}
