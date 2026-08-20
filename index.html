@@ -1,0 +1,705 @@
+<!DOCTYPE html>
+<html lang="fa" dir="rtl">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>نرم‌افزار جامع تولید بارکد و چاپ لیبل از اکسل</title>
+
+    <!-- Tailwind CSS CDN -->
+    <script src="https://cdn.tailwindcss.com"></script>
+
+    <!-- SheetJS (XLSX) CDN - Supports .xlsx, .xls, .xlsb, .csv, .ods -->
+    <script src="https://cdn.jsdelivr.net/npm/xlsx@0.18.5/dist/xlsx.full.min.js"></script>
+
+    <!-- JsBarcode CDN for 1D barcodes -->
+    <script src="https://cdn.jsdelivr.net/npm/jsbarcode@3.11.5/dist/JsBarcode.all.min.js"></script>
+
+    <!-- bwip-js CDN for 2D barcodes (QR Code, DataMatrix) -->
+    <script src="https://cdn.jsdelivr.net/npm/bwip-js@4.1.2/dist/bwip-js-min.js"></script>
+
+    <!-- Font & Print Styles -->
+    <style>
+        body {
+            font-family: Tahoma, 'Segoe UI', system-ui, -apple-system, sans-serif;
+            background-color: #f1f5f9;
+            color: #1e293b;
+        }
+
+        @media print {
+            body * {
+                visibility: hidden;
+            }
+            #printable-labels-area, #printable-labels-area * {
+                visibility: visible;
+            }
+            #printable-labels-area {
+                position: absolute;
+                left: 0;
+                top: 0;
+                width: 100%;
+                margin: 0;
+                padding: 0;
+                background: transparent;
+            }
+            @page {
+                margin: 0;
+                size: auto;
+            }
+            .label-card {
+                break-inside: avoid;
+                page-break-inside: avoid;
+            }
+        }
+    </style>
+</head>
+<body class="min-h-screen bg-slate-100 flex flex-col justify-between">
+
+    <!-- Top Navbar Header -->
+    <header className="bg-slate-900 text-white shadow-lg sticky top-0 z-50" style="background-color: #0f172a; color: white;">
+        <div class="max-w-7xl mx-auto px-4 py-4 flex flex-col md:flex-row items-center justify-between gap-4">
+            <div class="flex items-center gap-3">
+                <div class="bg-emerald-500 p-2 rounded-xl text-slate-900 font-bold shadow-md">
+                    <svg class="w-8 h-8 text-slate-900" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                        <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 4v16m-8-8h16M6 8h12M6 16h12" />
+                    </svg>
+                </div>
+                <div>
+                    <h1 class="text-xl font-extrabold tracking-tight text-white flex items-center gap-2">
+                        نرم‌افزار جامع تولید بارکد و چاپ لیبل از اکسل (تک فایلی کامل)
+                        <span class="bg-emerald-500/20 text-emerald-400 text-xs px-2.5 py-0.5 rounded border border-emerald-500/30">نسخه مستقل</span>
+                    </h1>
+                    <p class="text-xs text-slate-400">
+                        پشتیبانی دقیق از تمامی فرمت‌های اکسل (XLSX, XLS, XLSB, CSV, ODS) با تنظیم دقیق ابعاد چاپ
+                    </p>
+                </div>
+            </div>
+
+            <!-- Navigation Tabs -->
+            <div class="flex items-center gap-1 bg-slate-800 p-1.5 rounded-xl border border-slate-700">
+                <button id="tab-btn-1" onclick="switchTab(1)" class="px-4 py-2 rounded-lg text-xs font-bold transition-all bg-emerald-600 text-white shadow">
+                    ۱. اکسل
+                </button>
+                <button id="tab-btn-2" onclick="switchTab(2)" class="px-4 py-2 rounded-lg text-xs font-bold transition-all text-slate-300 hover:text-white">
+                    ۲. تنظیم ابعاد
+                </button>
+                <button id="tab-btn-3" onclick="switchTab(3)" class="px-4 py-2 rounded-lg text-xs font-bold transition-all text-slate-300 hover:text-white">
+                    ۳. پیش‌نمایش و چاپ
+                </button>
+            </div>
+        </div>
+    </header>
+
+    <!-- Main Content Container -->
+    <main class="max-w-7xl mx-auto px-4 py-8 w-full flex-grow">
+        <!-- Tab 1: Excel Upload & Column Mapping -->
+        <section id="tab-content-1" class="space-y-6">
+            <div class="bg-white rounded-xl shadow-md p-6 border border-slate-200">
+                <div class="flex items-center justify-between mb-4 border-b pb-3">
+                    <h2 class="text-xl font-bold text-slate-800 flex items-center gap-2">
+                        <span class="text-emerald-600 text-2xl">📊</span>
+                        ۱. بارگذاری فایل اکسل / جدول محصولات
+                    </h2>
+                    <span id="excel-status-badge" class="hidden bg-emerald-100 text-emerald-800 text-xs px-3 py-1 rounded-full font-medium"></span>
+                </div>
+
+                <!-- Dropzone -->
+                <div id="dropzone" class="border-2 border-dashed border-slate-300 hover:border-emerald-500 rounded-xl p-8 text-center bg-slate-50 hover:bg-emerald-50/30 transition-all cursor-pointer relative" onclick="document.getElementById('excel-input').click()">
+                    <input type="file" id="excel-input" accept=".xlsx, .xls, .xlsb, .csv, .ods" class="hidden" onchange="handleFileSelect(event)">
+                    <div id="dropzone-content" class="flex flex-col items-center justify-center">
+                        <div class="w-12 h-12 text-emerald-600 mb-3 text-4xl">📁</div>
+                        <p class="text-slate-800 font-semibold text-lg mb-1">
+                            فایل اکسل یا CSV خود را اینجا رها کنید یا کلیک کنید
+                        </p>
+                        <p class="text-slate-500 text-sm">
+                            پشتیبانی از تمامی فرمت‌های استاندارد: <span class="font-semibold text-slate-700 dir-ltr inline-block">.xlsx, .xls, .xlsb, .csv, .ods</span>
+                        </p>
+                    </div>
+                </div>
+
+                <!-- Sheet Selector & Column Mapping Container -->
+                <div id="mapping-container" class="mt-6 space-y-6 hidden">
+                    <!-- Sheet Selector -->
+                    <div id="sheet-selector-box" class="bg-slate-50 p-4 rounded-lg border border-slate-200">
+                        <label class="block text-slate-700 text-sm font-bold mb-2">انتخاب شیت اکسل:</label>
+                        <div id="sheet-buttons" class="flex flex-wrap gap-2"></div>
+                    </div>
+
+                    <!-- Mapping Options -->
+                    <div class="bg-slate-50 p-5 rounded-lg border border-slate-200">
+                        <h3 class="text-md font-bold text-slate-800 mb-3">تطبیق ستون‌های اکسل با مشخصات لیبل (تطبیق هوشمند)</h3>
+                        <p class="text-xs text-slate-500 mb-4">مشخص کنید هر کدام از بخش‌های لیبل بارکد از کدام ستون جدول اکسل شما خوانده شوند:</p>
+
+                        <div class="grid grid-cols-1 md:grid-cols-3 gap-4">
+                            <div>
+                                <label class="block text-xs font-bold text-slate-700 mb-1">ستون بارکد / کد کالا <span class="text-red-500">*</span></label>
+                                <select id="map-barcode" class="w-full bg-white border border-slate-300 rounded-lg p-2 text-sm outline-none focus:ring-2 focus:ring-emerald-500" onchange="updateColumnMapping()"></select>
+                            </div>
+                            <div>
+                                <label class="block text-xs font-bold text-slate-700 mb-1">ستون نام / عنوان محصول <span class="text-red-500">*</span></label>
+                                <select id="map-title" class="w-full bg-white border border-slate-300 rounded-lg p-2 text-sm outline-none focus:ring-2 focus:ring-emerald-500" onchange="updateColumnMapping()"></select>
+                            </div>
+                            <div>
+                                <label class="block text-xs font-bold text-slate-700 mb-1">ستون قیمت محصول (اختیاری)</label>
+                                <select id="map-price" class="w-full bg-white border border-slate-300 rounded-lg p-2 text-sm outline-none focus:ring-2 focus:ring-emerald-500" onchange="updateColumnMapping()"></select>
+                            </div>
+                            <div>
+                                <label class="block text-xs font-bold text-slate-700 mb-1">ستون توضیحات فرعی / برند (اختیاری)</label>
+                                <select id="map-subtitle" class="w-full bg-white border border-slate-300 rounded-lg p-2 text-sm outline-none focus:ring-2 focus:ring-emerald-500" onchange="updateColumnMapping()"></select>
+                            </div>
+                            <div>
+                                <label class="block text-xs font-bold text-slate-700 mb-1">ستون تعداد چاپ (اختیاری)</label>
+                                <select id="map-quantity" class="w-full bg-white border border-slate-300 rounded-lg p-2 text-sm outline-none focus:ring-2 focus:ring-emerald-500" onchange="updateColumnMapping()"></select>
+                            </div>
+                        </div>
+                    </div>
+
+                    <!-- Table Data Preview -->
+                    <div>
+                        <div class="flex items-center justify-between mb-2">
+                            <h4 class="text-sm font-bold text-slate-700">پیش‌نمایش ۵ ردیف اول جدول اکسل:</h4>
+                            <span id="rows-count" class="text-xs text-slate-500"></span>
+                        </div>
+                        <div class="overflow-x-auto border border-slate-200 rounded-lg max-h-48 shadow-inner">
+                            <table class="w-full text-xs text-right text-slate-700">
+                                <thead id="table-head" class="bg-slate-100 text-slate-800 font-bold sticky top-0 border-b"></thead>
+                                <tbody id="table-body"></tbody>
+                            </table>
+                        </div>
+                    </div>
+
+                    <div class="flex justify-end pt-2">
+                        <button onclick="switchTab(2)" class="bg-emerald-600 hover:bg-emerald-700 text-white font-bold py-3 px-6 rounded-xl shadow-md transition-all flex items-center gap-2">
+                            تأیید و ادامه به تنظیم ابعاد لیبل ✨
+                        </button>
+                    </div>
+                </div>
+            </div>
+        </section>
+
+        <!-- Tab 2: Dimension Settings & Live Preview -->
+        <section id="tab-content-2" class="space-y-6 hidden">
+            <div class="bg-white rounded-xl shadow-md p-6 border border-slate-200">
+                <div class="flex items-center justify-between mb-4 border-b pb-3">
+                    <h2 class="text-xl font-bold text-slate-800 flex items-center gap-2">
+                        <span class="text-emerald-600 text-2xl">⚙️</span>
+                        ۲. تنظیمات دقیق ابعاد لیبل و طراحی قالب بارکد
+                    </h2>
+                    <span class="text-xs bg-slate-100 text-slate-700 px-3 py-1 rounded-full font-medium">واحد اندازه: میلی‌متر (mm)</span>
+                </div>
+
+                <div class="grid grid-cols-1 lg:grid-cols-12 gap-6">
+                    <!-- Config Controls -->
+                    <div class="lg:col-span-7 space-y-6">
+                        <!-- Presets -->
+                        <div>
+                            <label class="block text-xs font-bold text-slate-700 mb-2">قالب‌های پیش‌فرض پرکاربرد چاپگرها (پری‌ست):</label>
+                            <div class="flex flex-wrap gap-2">
+                                <button onclick="applyPreset(50, 30, 1, 0, 2)" class="px-3 py-1.5 text-xs bg-slate-100 hover:bg-emerald-100 hover:text-emerald-800 text-slate-700 rounded-lg border border-slate-200 transition-colors font-medium">حرارتی تک ردیفه (50x30 mm)</button>
+                                <button onclick="applyPreset(40, 25, 2, 3, 2)" class="px-3 py-1.5 text-xs bg-slate-100 hover:bg-emerald-100 hover:text-emerald-800 text-slate-700 rounded-lg border border-slate-200 transition-colors font-medium">حرارتی دو ردیفه (40x25 mm)</button>
+                                <button onclick="applyPreset(31, 21, 3, 2, 2)" class="px-3 py-1.5 text-xs bg-slate-100 hover:bg-emerald-100 hover:text-emerald-800 text-slate-700 rounded-lg border border-slate-200 transition-colors font-medium">حرارتی سه ردیفه (31x21 mm)</button>
+                                <button onclick="applyPreset(70, 37, 3, 2, 0)" class="px-3 py-1.5 text-xs bg-slate-100 hover:bg-emerald-100 hover:text-emerald-800 text-slate-700 rounded-lg border border-slate-200 transition-colors font-medium">لیبل استاندارد A4 (24 تایی)</button>
+                            </div>
+                        </div>
+
+                        <!-- Dimension Inputs -->
+                        <div class="bg-slate-50 p-4 rounded-xl border border-slate-200">
+                            <h3 class="text-sm font-bold text-slate-800 mb-3">ابعاد دقیق هر لیبل و فاصله بین آن‌ها:</h3>
+                            <div class="grid grid-cols-2 sm:grid-cols-3 gap-3">
+                                <div>
+                                    <label class="block text-xs text-slate-600 font-semibold mb-1">عرض لیبل (mm)</label>
+                                    <input type="number" id="cfg-width" value="50" onchange="updateConfig()" class="w-full bg-white border border-slate-300 rounded-lg p-2 text-sm text-center font-bold outline-none focus:ring-2 focus:ring-emerald-500">
+                                </div>
+                                <div>
+                                    <label class="block text-xs text-slate-600 font-semibold mb-1">ارتفاع لیبل (mm)</label>
+                                    <input type="number" id="cfg-height" value="30" onchange="updateConfig()" class="w-full bg-white border border-slate-300 rounded-lg p-2 text-sm text-center font-bold outline-none focus:ring-2 focus:ring-emerald-500">
+                                </div>
+                                <div>
+                                    <label class="block text-xs text-slate-600 font-semibold mb-1">تعداد ستون در صفحه</label>
+                                    <input type="number" id="cfg-cols" value="1" min="1" max="10" onchange="updateConfig()" class="w-full bg-white border border-slate-300 rounded-lg p-2 text-sm text-center font-bold outline-none focus:ring-2 focus:ring-emerald-500">
+                                </div>
+                                <div>
+                                    <label class="block text-xs text-slate-600 font-semibold mb-1">فاصله افقی (mm)</label>
+                                    <input type="number" id="cfg-gap-x" value="0" onchange="updateConfig()" class="w-full bg-white border border-slate-300 rounded-lg p-2 text-sm text-center outline-none focus:ring-2 focus:ring-emerald-500">
+                                </div>
+                                <div>
+                                    <label class="block text-xs text-slate-600 font-semibold mb-1">فاصله عمودی (mm)</label>
+                                    <input type="number" id="cfg-gap-y" value="2" onchange="updateConfig()" class="w-full bg-white border border-slate-300 rounded-lg p-2 text-sm text-center outline-none focus:ring-2 focus:ring-emerald-500">
+                                </div>
+                                <div>
+                                    <label class="block text-xs text-slate-600 font-semibold mb-1">حاشیه بالا (mm)</label>
+                                    <input type="number" id="cfg-margin-top" value="0" onchange="updateConfig()" class="w-full bg-white border border-slate-300 rounded-lg p-2 text-sm text-center outline-none focus:ring-2 focus:ring-emerald-500">
+                                </div>
+                            </div>
+                        </div>
+
+                        <!-- Barcode Settings -->
+                        <div class="bg-slate-50 p-4 rounded-xl border border-slate-200">
+                            <h3 class="text-sm font-bold text-slate-800 mb-3">تنظیمات نوع بارکد و فونت:</h3>
+                            <div class="grid grid-cols-1 sm:grid-cols-2 gap-4">
+                                <div>
+                                    <label class="block text-xs text-slate-600 font-semibold mb-1">نوع و استاندارد بارکد</label>
+                                    <select id="cfg-barcode-type" onchange="updateConfig()" class="w-full bg-white border border-slate-300 rounded-lg p-2 text-sm outline-none focus:ring-2 focus:ring-emerald-500">
+                                        <option value="CODE128">CODE128 (استاندارد کلیه کالاها)</option>
+                                        <option value="EAN13">EAN-13 (13 رقمی فروشگاهی)</option>
+                                        <option value="EAN8">EAN-8 (8 رقمی)</option>
+                                        <option value="UPC">UPC-A (12 رقمی)</option>
+                                        <option value="CODE39">CODE39</option>
+                                        <option value="QR">کد دو بعدی QR Code</option>
+                                        <option value="DATAMATRIX">DataMatrix</option>
+                                    </select>
+                                </div>
+                                <div>
+                                    <label class="block text-xs text-slate-600 font-semibold mb-1">ارتفاع بارکد (میلی‌متر)</label>
+                                    <input type="number" id="cfg-barcode-height" value="35" min="10" max="100" onchange="updateConfig()" class="w-full bg-white border border-slate-300 rounded-lg p-2 text-sm text-center outline-none focus:ring-2 focus:ring-emerald-500">
+                                </div>
+                                <div>
+                                    <label class="block text-xs text-slate-600 font-semibold mb-1">اندازه فونت عنوان</label>
+                                    <input type="number" id="cfg-font-title" value="10" min="6" max="24" onchange="updateConfig()" class="w-full bg-white border border-slate-300 rounded-lg p-2 text-sm text-center outline-none focus:ring-2 focus:ring-emerald-500">
+                                </div>
+                                <div>
+                                    <label class="block text-xs text-slate-600 font-semibold mb-1">اندازه فونت قیمت</label>
+                                    <input type="number" id="cfg-font-price" value="10" min="6" max="24" onchange="updateConfig()" class="w-full bg-white border border-slate-300 rounded-lg p-2 text-sm text-center outline-none focus:ring-2 focus:ring-emerald-500">
+                                </div>
+                            </div>
+
+                            <div class="mt-4 pt-3 border-t border-slate-200 flex flex-wrap gap-4 text-xs">
+                                <label class="flex items-center gap-1.5 cursor-pointer">
+                                    <input type="checkbox" id="cfg-show-title" checked onchange="updateConfig()" class="rounded text-emerald-600 focus:ring-emerald-500 h-4 w-4">
+                                    <span class="font-medium text-slate-700">نمایش نام کالا</span>
+                                </label>
+                                <label class="flex items-center gap-1.5 cursor-pointer">
+                                    <input type="checkbox" id="cfg-show-price" checked onchange="updateConfig()" class="rounded text-emerald-600 focus:ring-emerald-500 h-4 w-4">
+                                    <span class="font-medium text-slate-700">نمایش قیمت</span>
+                                </label>
+                                <label class="flex items-center gap-1.5 cursor-pointer">
+                                    <input type="checkbox" id="cfg-show-subtitle" checked onchange="updateConfig()" class="rounded text-emerald-600 focus:ring-emerald-500 h-4 w-4">
+                                    <span class="font-medium text-slate-700">نمایش توضیحات</span>
+                                </label>
+                                <label class="flex items-center gap-1.5 cursor-pointer">
+                                    <input type="checkbox" id="cfg-show-border" checked onchange="updateConfig()" class="rounded text-emerald-600 focus:ring-emerald-500 h-4 w-4">
+                                    <span class="font-medium text-slate-700">کادر دور لیبل</span>
+                                </label>
+                            </div>
+                        </div>
+                    </div>
+
+                    <!-- Single Label Live Preview Box -->
+                    <div class="lg:col-span-5 flex flex-col justify-between bg-slate-100 p-5 rounded-xl border border-slate-300">
+                        <div>
+                            <h3 class="text-sm font-bold text-slate-800 mb-2">👁️ پیش‌نمایش زنده تک لیبل (مقیاس واقعی):</h3>
+                            <p id="preview-dim-text" class="text-xs text-slate-500 mb-4">ابعاد دقیق: 50 × 30 میلی‌متر</p>
+
+                            <div class="flex justify-center items-center py-6 bg-slate-200 rounded-lg min-h-[220px]">
+                                <div id="single-label-card" class="bg-white text-slate-900 rounded flex flex-col justify-between items-center text-center shadow-md relative overflow-hidden border border-slate-400 p-1 box-border">
+                                    <div id="lbl-title" class="font-bold text-slate-900 truncate w-full px-1 leading-tight text-xs">نام محصول نمونه (پوشاک)</div>
+                                    <div id="lbl-subtitle" class="text-[10px] text-slate-600 truncate w-full px-1">کد: SKU-99 | رنگ: آبی</div>
+                                    <div id="lbl-barcode-box" class="my-auto w-full flex justify-center items-center">
+                                        <svg id="lbl-barcode-svg"></svg>
+                                        <canvas id="lbl-barcode-canvas" class="hidden"></canvas>
+                                    </div>
+                                    <div id="lbl-price" class="font-extrabold text-slate-900 w-full px-1 leading-tight border-t border-slate-200 pt-0.5 text-xs">قیمت: ۲۵۰,۰۰۰ تومان</div>
+                                </div>
+                            </div>
+                        </div>
+
+                        <div class="flex justify-between items-center mt-6">
+                            <button onclick="switchTab(1)" class="bg-slate-200 hover:bg-slate-300 text-slate-700 font-bold py-2.5 px-4 rounded-xl text-xs">بازگشت</button>
+                            <button onclick="switchTab(3)" class="bg-emerald-600 hover:bg-emerald-700 text-white font-bold py-2.5 px-6 rounded-xl shadow-md text-xs">مشاهده چیدمان و آماده‌سازی برای چاپ 🖨️</button>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </section>
+
+        <!-- Tab 3: Print Layout Preview -->
+        <section id="tab-content-3" class="space-y-6 hidden">
+            <div class="bg-white rounded-xl shadow-md p-6 border border-slate-200">
+                <div class="flex flex-col sm:flex-row items-center justify-between gap-4 mb-6 border-b pb-4">
+                    <div>
+                        <h2 class="text-xl font-bold text-slate-800 flex items-center gap-2">
+                            <span class="text-emerald-600 text-2xl">🖨️</span>
+                            ۳. پیش‌نمایش چیدمان و ارسال مستقیم به چاپگر
+                        </h2>
+                        <p id="total-print-count-text" class="text-xs text-slate-500 mt-1">مجموع کل لیبل‌های آماده چاپ: ۰ عدد</p>
+                    </div>
+
+                    <button onclick="window.print()" class="bg-emerald-600 hover:bg-emerald-700 text-white font-bold py-3 px-8 rounded-xl shadow-lg hover:shadow-xl transition-all flex items-center gap-2 transform active:scale-95">
+                        شروع چاپ لیبل‌ها (Print)
+                    </button>
+                </div>
+
+                <!-- Print Grid Area -->
+                <div class="bg-slate-100 p-6 rounded-xl border border-slate-300 overflow-x-auto">
+                    <p class="text-xs font-semibold text-slate-600 mb-4">پیش‌نمایش صفحه چیدمان شده (شبکه‌ای):</p>
+                    <div id="printable-labels-area" class="flex flex-wrap justify-center gap-2"></div>
+                </div>
+            </div>
+        </section>
+    </main>
+
+    <!-- Footer -->
+    <footer class="bg-slate-900 text-slate-400 py-6 border-t border-slate-800 text-center text-xs">
+        <p class="max-w-4xl mx-auto px-4">
+            سیستم هوشمند تولید بارکد و چاپ لیبل زدن متصل به اکسل — سازگار با انواع چاپگرهای حرارتی (Xprinter, Zebra, TSC, Honeywell) و پرینترهای A4
+        </p>
+    </footer>
+
+    <!-- App JavaScript Module -->
+    <script>
+        // Global App State
+        let parsedData = null;
+        let selectedSheet = '';
+        let columnMapping = { barcode: '', title: '', price: '', subtitle: '', quantity: '' };
+        let labelConfig = {
+            width: 50,
+            height: 30,
+            cols: 1,
+            gapX: 0,
+            gapY: 2,
+            marginTop: 0,
+            barcodeType: 'CODE128',
+            barcodeHeight: 35,
+            fontSizeTitle: 10,
+            fontSizePrice: 10,
+            showTitle: true,
+            showPrice: true,
+            showSubtitle: true,
+            showBorder: true
+        };
+
+        function switchTab(tabNum) {
+            [1, 2, 3].forEach(n => {
+                document.getElementById(`tab-content-${n}`).classList.add('hidden');
+                document.getElementById(`tab-btn-${n}`).className = "px-4 py-2 rounded-lg text-xs font-bold transition-all text-slate-300 hover:text-white";
+            });
+
+            document.getElementById(`tab-content-${tabNum}`).classList.remove('hidden');
+            document.getElementById(`tab-btn-${tabNum}`).className = "px-4 py-2 rounded-lg text-xs font-bold transition-all bg-emerald-600 text-white shadow";
+
+            if (tabNum === 2) renderLivePreview();
+            if (tabNum === 3) renderPrintGrid();
+        }
+
+        // Drag & Drop Handling
+        const dropzone = document.getElementById('dropzone');
+        dropzone.addEventListener('dragover', (e) => { e.preventDefault(); dropzone.classList.add('border-emerald-500', 'bg-emerald-50'); });
+        dropzone.addEventListener('dragleave', (e) => { e.preventDefault(); dropzone.classList.remove('border-emerald-500', 'bg-emerald-50'); });
+        dropzone.addEventListener('drop', (e) => {
+            e.preventDefault();
+            dropzone.classList.remove('border-emerald-500', 'bg-emerald-50');
+            if (e.dataTransfer.files && e.dataTransfer.files[0]) processFile(e.dataTransfer.files[0]);
+        });
+
+        function handleFileSelect(e) {
+            if (e.target.files && e.target.files[0]) processFile(e.target.files[0]);
+        }
+
+        function processFile(file) {
+            const reader = new FileReader();
+            reader.onload = function(e) {
+                try {
+                    const data = new Uint8Array(e.target.result);
+                    const workbook = XLSX.read(data, { type: 'array' });
+
+                    const sheetNames = workbook.SheetNames;
+                    const sheetHeaders = {};
+                    const sheetsData = {};
+
+                    sheetNames.forEach(sName => {
+                        const worksheet = workbook.Sheets[sName];
+                        const rawJson = XLSX.utils.sheet_to_json(worksheet, { header: 1 });
+
+                        if (rawJson.length > 0) {
+                            let headerIdx = rawJson.findIndex(r => r && r.length > 0 && r.some(c => c !== null && c !== ''));
+                            if (headerIdx === -1) headerIdx = 0;
+
+                            const rawHeader = rawJson[headerIdx] || [];
+                            const headers = rawHeader.map((h, i) => h ? String(h).trim() : `Column_${i+1}`);
+
+                            const rows = [];
+                            for (let r = headerIdx + 1; r < rawJson.length; r++) {
+                                const rowArr = rawJson[r];
+                                if (!rowArr || rowArr.length === 0) continue;
+                                const rowObj = {};
+                                let hasVal = false;
+                                headers.forEach((h, i) => {
+                                    const val = rowArr[i] !== undefined && rowArr[i] !== null ? String(rowArr[i]).trim() : '';
+                                    if (val) hasVal = true;
+                                    rowObj[h] = val;
+                                });
+                                if (hasVal) rows.push(rowObj);
+                            }
+                            sheetHeaders[sName] = headers;
+                            sheetsData[sName] = rows;
+                        }
+                    });
+
+                    parsedData = { filename: file.name, sheet_names: sheetNames, sheet_headers: sheetHeaders, sheets_data: sheetsData };
+                    selectedSheet = sheetNames[0];
+
+                    // Display badge
+                    const badge = document.getElementById('excel-status-badge');
+                    badge.innerText = `${file.name} (${sheetsData[selectedSheet]?.length || 0} ردیف)`;
+                    badge.classList.remove('hidden');
+
+                    document.getElementById('mapping-container').classList.remove('hidden');
+                    renderSheetButtons();
+                    renderColumnMappingOptions();
+                    renderPreviewTable();
+
+                } catch (err) {
+                    alert('خطا در بارگذاری فایل اکسل: ' + err.message);
+                }
+            };
+            reader.readAsArrayBuffer(file);
+        }
+
+        function renderSheetButtons() {
+            const btnBox = document.getElementById('sheet-buttons');
+            btnBox.innerHTML = '';
+            parsedData.sheet_names.forEach(sName => {
+                const btn = document.createElement('button');
+                btn.type = 'button';
+                btn.className = `px-4 py-2 rounded-lg text-sm font-medium transition-colors ${
+                    sName === selectedSheet ? 'bg-emerald-600 text-white shadow-sm' : 'bg-white border border-slate-300 text-slate-700 hover:bg-slate-100'
+                }`;
+                btn.innerText = `${sName} (${parsedData.sheets_data[sName]?.length || 0} ردیف)`;
+                btn.onclick = () => {
+                    selectedSheet = sName;
+                    renderSheetButtons();
+                    renderColumnMappingOptions();
+                    renderPreviewTable();
+                };
+                btnBox.appendChild(btn);
+            });
+        }
+
+        function renderColumnMappingOptions() {
+            const headers = parsedData.sheet_headers[selectedSheet] || [];
+
+            // Auto detect defaults
+            columnMapping = { barcode: '', title: '', price: '', subtitle: '', quantity: '' };
+            headers.forEach(h => {
+                const lower = h.toLowerCase();
+                if (!columnMapping.barcode && (lower.includes('بارکد') || lower.includes('کد') || lower.includes('barcode') || lower.includes('code') || lower.includes('sku'))) columnMapping.barcode = h;
+                else if (!columnMapping.title && (lower.includes('نام') || lower.includes('عنوان') || lower.includes('محصول') || lower.includes('کالا') || lower.includes('title') || lower.includes('name'))) columnMapping.title = h;
+                else if (!columnMapping.price && (lower.includes('قیمت') || lower.includes('مبلغ') || lower.includes('price'))) columnMapping.price = h;
+                else if (!columnMapping.quantity && (lower.includes('تعداد') || lower.includes('موجودی') || lower.includes('qty'))) columnMapping.quantity = h;
+                else if (!columnMapping.subtitle && (lower.includes('دسته') || lower.includes('برند') || lower.includes('توضیح'))) columnMapping.subtitle = h;
+            });
+            if (!columnMapping.barcode && headers[0]) columnMapping.barcode = headers[0];
+            if (!columnMapping.title && headers[1]) columnMapping.title = headers[1];
+
+            ['barcode', 'title', 'price', 'subtitle', 'quantity'].forEach(field => {
+                const sel = document.getElementById(`map-${field}`);
+                sel.innerHTML = `<option value="">-- عدم انتخاب --</option>`;
+                headers.forEach(h => {
+                    const opt = document.createElement('option');
+                    opt.value = h;
+                    opt.innerText = h;
+                    if (columnMapping[field] === h) opt.selected = true;
+                    sel.appendChild(opt);
+                });
+            });
+        }
+
+        function updateColumnMapping() {
+            columnMapping.barcode = document.getElementById('map-barcode').value;
+            columnMapping.title = document.getElementById('map-title').value;
+            columnMapping.price = document.getElementById('map-price').value;
+            columnMapping.subtitle = document.getElementById('map-subtitle').value;
+            columnMapping.quantity = document.getElementById('map-quantity').value;
+        }
+
+        function renderPreviewTable() {
+            const headers = parsedData.sheet_headers[selectedSheet] || [];
+            const rows = parsedData.sheets_data[selectedSheet] || [];
+
+            document.getElementById('rows-count').innerText = `مجموع: ${rows.length} محصول`;
+
+            const thead = document.getElementById('table-head');
+            thead.innerHTML = `<tr><th class="p-2 border-l">#</th>${headers.map(h => `<th class="p-2 border-l min-w-[100px]">${h}</th>`).join('')}</tr>`;
+
+            const tbody = document.getElementById('table-body');
+            tbody.innerHTML = '';
+            rows.slice(0, 5).forEach((row, idx) => {
+                const tr = document.createElement('tr');
+                tr.className = 'hover:bg-slate-50 border-b';
+                tr.innerHTML = `<td class="p-2 border-l font-semibold text-slate-400">${idx + 1}</td>` + headers.map(h => `<td class="p-2 border-l whitespace-nowrap">${row[h] || ''}</td>`).join('');
+                tbody.appendChild(tr);
+            });
+        }
+
+        function updateConfig() {
+            labelConfig.width = Number(document.getElementById('cfg-width').value) || 50;
+            labelConfig.height = Number(document.getElementById('cfg-height').value) || 30;
+            labelConfig.cols = Number(document.getElementById('cfg-cols').value) || 1;
+            labelConfig.gapX = Number(document.getElementById('cfg-gap-x').value) || 0;
+            labelConfig.gapY = Number(document.getElementById('cfg-gap-y').value) || 2;
+            labelConfig.marginTop = Number(document.getElementById('cfg-margin-top').value) || 0;
+            labelConfig.barcodeType = document.getElementById('cfg-barcode-type').value;
+            labelConfig.barcodeHeight = Number(document.getElementById('cfg-barcode-height').value) || 35;
+            labelConfig.fontSizeTitle = Number(document.getElementById('cfg-font-title').value) || 10;
+            labelConfig.fontSizePrice = Number(document.getElementById('cfg-font-price').value) || 10;
+            labelConfig.showTitle = document.getElementById('cfg-show-title').checked;
+            labelConfig.showPrice = document.getElementById('cfg-show-price').checked;
+            labelConfig.showSubtitle = document.getElementById('cfg-show-subtitle').checked;
+            labelConfig.showBorder = document.getElementById('cfg-show-border').checked;
+
+            renderLivePreview();
+        }
+
+        function applyPreset(w, h, cols, gapX, gapY) {
+            document.getElementById('cfg-width').value = w;
+            document.getElementById('cfg-height').value = h;
+            document.getElementById('cfg-cols').value = cols;
+            document.getElementById('cfg-gap-x').value = gapX;
+            document.getElementById('cfg-gap-y').value = gapY;
+            updateConfig();
+        }
+
+        function renderLivePreview() {
+            document.getElementById('preview-dim-text').innerText = `ابعاد دقیق: ${labelConfig.width} × ${labelConfig.height} میلی‌متر`;
+
+            const card = document.getElementById('single-label-card');
+            card.style.width = `${labelConfig.width * 3.78}px`;
+            card.style.height = `${labelConfig.height * 3.78}px`;
+            if (labelConfig.showBorder) card.classList.add('border', 'border-slate-400');
+            else card.classList.remove('border', 'border-slate-400');
+
+            // Sample product data
+            let titleVal = 'نام محصول نمونه (پوشاک)';
+            let barcodeVal = '6260001234567';
+            let priceVal = '۲۵۰,۰۰۰';
+            let subtitleVal = 'کد: SKU-99 | رنگ: آبی';
+
+            if (parsedData && selectedSheet && parsedData.sheets_data[selectedSheet]?.[0]) {
+                const row = parsedData.sheets_data[selectedSheet][0];
+                if (columnMapping.title && row[columnMapping.title]) titleVal = row[columnMapping.title];
+                if (columnMapping.barcode && row[columnMapping.barcode]) barcodeVal = row[columnMapping.barcode];
+                if (columnMapping.price && row[columnMapping.price]) priceVal = row[columnMapping.price];
+                if (columnMapping.subtitle && row[columnMapping.subtitle]) subtitleVal = row[columnMapping.subtitle];
+            }
+
+            const titleElem = document.getElementById('lbl-title');
+            titleElem.innerText = titleVal;
+            titleElem.style.fontSize = `${labelConfig.fontSizeTitle}px`;
+            titleElem.style.display = labelConfig.showTitle ? 'block' : 'none';
+
+            const subElem = document.getElementById('lbl-subtitle');
+            subElem.innerText = subtitleVal;
+            subElem.style.display = labelConfig.showSubtitle && subtitleVal ? 'block' : 'none';
+
+            const priceElem = document.getElementById('lbl-price');
+            priceElem.innerText = `قیمت: ${priceVal} تومان`;
+            priceElem.style.fontSize = `${labelConfig.fontSizePrice}px`;
+            priceElem.style.display = labelConfig.showPrice ? 'block' : 'none';
+
+            // Generate barcode graphic
+            const svg = document.getElementById('lbl-barcode-svg');
+            const canvas = document.getElementById('lbl-barcode-canvas');
+
+            if (labelConfig.barcodeType === 'QR' || labelConfig.barcodeType === 'DATAMATRIX') {
+                svg.classList.add('hidden');
+                canvas.classList.remove('hidden');
+                try {
+                    bwipjs.toCanvas(canvas, {
+                        bcid: labelConfig.barcodeType === 'QR' ? 'qrcode' : 'datamatrix',
+                        text: barcodeVal,
+                        scale: 2,
+                        height: 12,
+                        width: 12
+                    });
+                } catch(e) {}
+            } else {
+                canvas.classList.add('hidden');
+                svg.classList.remove('hidden');
+                try {
+                    JsBarcode(svg, barcodeVal, {
+                        format: labelConfig.barcodeType,
+                        width: 1.6,
+                        height: labelConfig.barcodeHeight,
+                        displayValue: true,
+                        fontSize: 10,
+                        margin: 2
+                    });
+                } catch(e) {
+                    JsBarcode(svg, barcodeVal, { format: 'CODE128', width: 1.6, height: labelConfig.barcodeHeight, displayValue: true, fontSize: 10, margin: 2 });
+                }
+            }
+        }
+
+        function renderPrintGrid() {
+            const printArea = document.getElementById('printable-labels-area');
+            printArea.innerHTML = '';
+
+            const rows = (parsedData && selectedSheet) ? (parsedData.sheets_data[selectedSheet] || []) : [];
+            let totalCount = 0;
+
+            if (rows.length === 0) {
+                printArea.innerHTML = `<div class="p-8 text-center text-slate-500 font-bold">هنوز داده‌ای بارگذاری نشده است. لطفاً فایل اکسل خود را در مرحله ۱ وارد کنید.</div>`;
+                return;
+            }
+
+            // Set grid styles
+            printArea.style.display = 'grid';
+            printArea.style.gridTemplateColumns = `repeat(${labelConfig.cols}, ${labelConfig.width}mm)`;
+            printArea.style.columnGap = `${labelConfig.gapX}mm`;
+            printArea.style.rowGap = `${labelConfig.gapY}mm`;
+            printArea.style.marginTop = `${labelConfig.marginTop}mm`;
+
+            rows.forEach((row, rIdx) => {
+                const bCode = columnMapping.barcode ? String(row[columnMapping.barcode] || '').trim() : '';
+                const tTitle = columnMapping.title ? String(row[columnMapping.title] || '').trim() : '';
+                const pPrice = columnMapping.price ? String(row[columnMapping.price] || '').trim() : '';
+                const sSub = columnMapping.subtitle ? String(row[columnMapping.subtitle] || '').trim() : '';
+                let qty = 1;
+
+                if (columnMapping.quantity && row[columnMapping.quantity]) {
+                    const parsedQty = parseInt(row[columnMapping.quantity], 10);
+                    if (!isNaN(parsedQty) && parsedQty > 0) qty = Math.min(parsedQty, 200);
+                }
+
+                if (bCode || tTitle) {
+                    for (let q = 0; q < qty; q++) {
+                        totalCount++;
+                        const labelCard = document.createElement('div');
+                        labelCard.className = `label-card bg-white text-slate-900 rounded flex flex-col justify-between items-center text-center relative overflow-hidden p-1 box-border ${labelConfig.showBorder ? 'border border-slate-400' : ''}`;
+                        labelCard.style.width = `${labelConfig.width}mm`;
+                        labelCard.style.height = `${labelConfig.height}mm`;
+
+                        const titleDiv = labelConfig.showTitle ? `<div style="font-size:${labelConfig.fontSizeTitle}pt" class="font-bold text-slate-900 truncate w-full px-0.5 leading-tight">${tTitle}</div>` : '';
+                        const subDiv = (labelConfig.showSubtitle && sSub) ? `<div class="text-[8pt] text-slate-600 truncate w-full px-0.5">${sSub}</div>` : '';
+                        const priceDiv = (labelConfig.showPrice && pPrice) ? `<div style="font-size:${labelConfig.fontSizePrice}pt" class="font-extrabold text-slate-900 w-full px-0.5 leading-tight border-t border-slate-200 pt-0.5">قیمت: ${pPrice} تومان</div>` : '';
+
+                        const barcodeSvgId = `print-bc-${rIdx}-${q}`;
+                        labelCard.innerHTML = `
+                            ${titleDiv}
+                            ${subDiv}
+                            <div class="my-auto w-full flex justify-center items-center">
+                                <svg id="${barcodeSvgId}"></svg>
+                            </div>
+                            ${priceDiv}
+                        `;
+                        printArea.appendChild(labelCard);
+
+                        // Generate barcode after inserting to DOM
+                        setTimeout(() => {
+                            const svgObj = document.getElementById(barcodeSvgId);
+                            if (svgObj && bCode) {
+                                try {
+                                    JsBarcode(svgObj, bCode, { format: labelConfig.barcodeType === 'QR' ? 'CODE128' : labelConfig.barcodeType, width: 1.5, height: labelConfig.barcodeHeight, displayValue: true, fontSize: 8, margin: 1 });
+                                } catch(e) {
+                                    JsBarcode(svgObj, bCode, { format: 'CODE128', width: 1.5, height: labelConfig.barcodeHeight, displayValue: true, fontSize: 8, margin: 1 });
+                                }
+                            }
+                        }, 10);
+                    }
+                }
+            });
+
+            document.getElementById('total-print-count-text').innerText = `مجموع کل لیبل‌های آماده چاپ: ${totalCount} عدد (از ${rows.length} محصول)`;
+        }
+    </script>
+</body>
+</html>
