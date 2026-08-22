@@ -58,8 +58,8 @@ export default function App() {
       <header className="bg-slate-900 text-white shadow-lg sticky top-0 z-50">
         <div className="max-w-7xl mx-auto px-4 py-4 flex flex-col sm:flex-row items-center justify-between gap-3">
           <div className="flex items-center gap-3">
-            <div className="bg-emerald-500 p-2 rounded-xl text-slate-900 font-bold shadow-md">
-              <Barcode className="w-7 h-7" />
+            <div className="bg-slate-800 p-1.5 rounded-xl shadow-md border border-slate-700 flex items-center justify-center">
+              <img src="/logo.png" alt="Artexatech Logo" className="h-10 w-auto object-contain" />
             </div>
             <div>
               <h1 className="text-xl font-black tracking-tight text-white flex items-center gap-2">
@@ -188,8 +188,21 @@ export default function App() {
 
       {/* Footer */}
       <footer className="bg-slate-900 text-slate-400 py-6 border-t border-slate-800 mt-12 text-center text-xs">
-        <p className="max-w-4xl mx-auto px-4">
-          سیستم هوشمند تولید بارکد و لیبل زدن متصل به اکسل — سازگار با انواع چاپگرهای حرارتی (Xprinter, Zebra, TSC, Honeywell) و پرینترهای A4
+        <p className="max-w-4xl mx-auto px-4 space-y-1">
+          <div>
+            برنامه نویسی شده توسط {' '}
+            <a
+              href="https://artextech.ir/"
+              target="_blank"
+              rel="noopener noreferrer"
+              className="text-emerald-400 font-bold hover:underline"
+            >
+              آرتکساتک
+            </a>
+          </div>
+          <div>
+            سیستم هوشمند تولید بارکد و لیبل زدن متصل به اکسل — سازگار با انواع چاپگرهای حرارتی (Xprinter, Zebra, TSC, Honeywell) و پرینترهای A4
+          </div>
         </p>
       </footer>
     </div>
