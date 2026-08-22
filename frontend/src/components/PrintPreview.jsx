@@ -116,7 +116,7 @@ export default function PrintPreview({ parsedData, selectedSheet, columnMapping,
                 padding: '1mm 1.5mm',
                 boxSizing: 'border-box'
               }}
-              className={`label-card bg-white text-slate-900 rounded-md flex flex-col justify-between items-center text-center relative overflow-hidden ${
+              className={`label-card bg-white text-slate-900 rounded-md flex flex-col justify-center items-center text-center relative overflow-hidden ${
                 config.showBorder ? 'border border-slate-400' : ''
               }`}
             >

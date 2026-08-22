@@ -144,7 +144,7 @@ export default function LabelConfigurator({ config, setConfig, sampleProduct }) 
                   <label className="block text-[11px] text-slate-600 mb-1">فاصله بارکد تا ارقام</label>
                   <input
                     type="number"
-                    min="0"
+                    min="-20"
                     max="20"
                     value={config.gapBarcodeToDigits !== undefined ? config.gapBarcodeToDigits : 1}
                     onChange={(e) => handleChange('gapBarcodeToDigits', Number(e.target.value))}
@@ -155,7 +155,7 @@ export default function LabelConfigurator({ config, setConfig, sampleProduct }) 
                   <label className="block text-[11px] text-slate-600 mb-1">فاصله ارقام تا نام کالا</label>
                   <input
                     type="number"
-                    min="0"
+                    min="-20"
                     max="20"
                     value={config.gapDigitsToTitle !== undefined ? config.gapDigitsToTitle : 2}
                     onChange={(e) => handleChange('gapDigitsToTitle', Number(e.target.value))}
@@ -166,7 +166,7 @@ export default function LabelConfigurator({ config, setConfig, sampleProduct }) 
                   <label className="block text-[11px] text-slate-600 mb-1">فاصله نام تا سایز / توضیحات</label>
                   <input
                     type="number"
-                    min="0"
+                    min="-20"
                     max="20"
                     value={config.gapTitleToSubtitle !== undefined ? config.gapTitleToSubtitle : 2}
                     onChange={(e) => handleChange('gapTitleToSubtitle', Number(e.target.value))}
@@ -328,7 +328,7 @@ export default function LabelConfigurator({ config, setConfig, sampleProduct }) 
                   padding: '2px 4px',
                   boxSizing: 'border-box'
                 }}
-                className={`bg-white text-slate-900 rounded-md flex flex-col justify-between items-center text-center shadow-md relative overflow-hidden transition-all ${
+                className={`bg-white text-slate-900 rounded-md flex flex-col justify-center items-center text-center shadow-md relative overflow-hidden transition-all ${
                   config.showBorder ? 'border border-slate-400' : ''
                 }`}
               >
