@@ -37,18 +37,18 @@ export default function App() {
   const sampleProduct = React.useMemo(() => {
     if (!parsedData || !selectedSheet || !parsedData.sheets_data[selectedSheet]?.length) {
       return {
-        barcode: '6260001234567',
-        title: 'نام محصول نمونه (پوشاک / کالا)',
+        barcode: '15700140',
+        title: 'سویشرت بائنس گتر راه راه طوسی سفید',
         price: '250000',
-        subtitle: 'کد: SKU-99 | رنگ: آبی',
+        subtitle: 'سایز: 40',
       };
     }
     const firstRow = parsedData.sheets_data[selectedSheet][0];
     return {
-      barcode: columnMapping.barcode ? firstRow[columnMapping.barcode] : '6260001234567',
-      title: columnMapping.title ? firstRow[columnMapping.title] : 'نام محصول نمونه',
+      barcode: columnMapping.barcode ? firstRow[columnMapping.barcode] : '15700140',
+      title: columnMapping.title ? firstRow[columnMapping.title] : 'سویشرت بائنس گتر راه راه طوسی سفید',
       price: columnMapping.price ? firstRow[columnMapping.price] : '250000',
-      subtitle: columnMapping.subtitle ? firstRow[columnMapping.subtitle] : '',
+      subtitle: columnMapping.subtitle ? firstRow[columnMapping.subtitle] : 'سایز: 40',
     };
   }, [parsedData, selectedSheet, columnMapping]);
 
