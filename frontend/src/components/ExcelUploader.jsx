@@ -306,6 +306,23 @@ export default function ExcelUploader({ onDataParsed, parsedData, selectedSheet,
                 </select>
               </div>
 
+              {/* Subtitle / Size Field */}
+              <div>
+                <label className="block text-xs font-bold text-slate-700 mb-1">
+                  ستون سایز محصول <span className="text-red-500">*</span>
+                </label>
+                <select
+                  value={columnMapping.subtitle || ''}
+                  onChange={(e) => setColumnMapping({ ...columnMapping, subtitle: e.target.value })}
+                  className="w-full bg-white border border-slate-300 rounded-lg p-2 text-sm focus:ring-2 focus:ring-emerald-500 outline-none"
+                >
+                  <option value="">-- انتخاب کنید --</option>
+                  {activeHeaders.map((h) => (
+                    <option key={h} value={h}>{h}</option>
+                  ))}
+                </select>
+              </div>
+
               {/* Price Field */}
               <div>
                 <label className="block text-xs font-bold text-slate-700 mb-1">
@@ -317,23 +334,6 @@ export default function ExcelUploader({ onDataParsed, parsedData, selectedSheet,
                   className="w-full bg-white border border-slate-300 rounded-lg p-2 text-sm focus:ring-2 focus:ring-emerald-500 outline-none"
                 >
                   <option value="">-- عدم نمایش قیمت --</option>
-                  {activeHeaders.map((h) => (
-                    <option key={h} value={h}>{h}</option>
-                  ))}
-                </select>
-              </div>
-
-              {/* Subtitle / SKU Field */}
-              <div>
-                <label className="block text-xs font-bold text-slate-700 mb-1">
-                  ستون سایز / مشخصات / توضیحات فرعی <span className="text-red-500">*</span>
-                </label>
-                <select
-                  value={columnMapping.subtitle || ''}
-                  onChange={(e) => setColumnMapping({ ...columnMapping, subtitle: e.target.value })}
-                  className="w-full bg-white border border-slate-300 rounded-lg p-2 text-sm focus:ring-2 focus:ring-emerald-500 outline-none"
-                >
-                  <option value="">-- انتخاب کنید --</option>
                   {activeHeaders.map((h) => (
                     <option key={h} value={h}>{h}</option>
                   ))}
