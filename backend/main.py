@@ -16,6 +16,15 @@ app.add_middleware(
     allow_headers=["*"],
 )
 
+ROOT_DIR = os.path.abspath(os.path.join(os.path.dirname(__file__), ".."))
+INDEX_HTML = os.path.join(ROOT_DIR, "index.html")
+
+@app.get("/")
+async def serve_root_index():
+    if os.path.exists(INDEX_HTML):
+        return FileResponse(INDEX_HTML)
+    raise HTTPException(status_code=404, detail="index.html not found")
+
 @app.get("/api/health")
 def health_check():
     return {"status": "ok", "service": "Barcode Label Generator"}
@@ -43,12 +52,15 @@ async def parse_excel(file: UploadFile = File(...)):
         raise HTTPException(status_code=500, detail=f"خطا در پردازش فایل اکسل: {str(e)}")
 
 # Serve frontend build static files if present
-frontend_dist = os.path.join(os.path.dirname(__file__), "..", "frontend", "dist")
+frontend_dist = os.path.join(ROOT_DIR, "frontend", "dist")
 if os.path.exists(frontend_dist):
     app.mount("/assets", StaticFiles(directory=os.path.join(frontend_dist, "assets")), name="assets")
-    @app.get("/{catchall:path}")
-    async def serve_react_app(catchall: str):
-        file_path = os.path.join(frontend_dist, catchall)
-        if os.path.isfile(file_path):
-            return FileResponse(file_path)
-        return FileResponse(os.path.join(frontend_dist, "index.html"))
+
+@app.get("/{catchall:path}")
+async def serve_fallback(catchall: str):
+    file_path = os.path.join(frontend_dist, catchall)
+    if os.path.exists(frontend_dist) and os.path.isfile(file_path):
+        return FileResponse(file_path)
+    if os.path.exists(INDEX_HTML):
+        return FileResponse(INDEX_HTML)
+    raise HTTPException(status_code=404, detail="Page not found")
