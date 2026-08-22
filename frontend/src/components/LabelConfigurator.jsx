@@ -352,9 +352,14 @@ export default function LabelConfigurator({ config, setConfig, sampleProduct }) 
                   <div
                     style={{
                       fontSize: `${config.fontSizeTitle}px`,
-                      marginBottom: `${config.gapTitleToSubtitle !== undefined ? config.gapTitleToSubtitle : 2}px`
+                      marginBottom: `${config.gapTitleToSubtitle !== undefined ? config.gapTitleToSubtitle : 2}px`,
+                      display: '-webkit-box',
+                      WebkitLineClamp: 2,
+                      WebkitBoxOrient: 'vertical',
+                      overflow: 'hidden',
+                      wordBreak: 'break-word'
                     }}
-                    className="font-bold text-slate-900 truncate w-full px-0.5 leading-tight text-center"
+                    className="font-bold text-slate-900 w-full px-0.5 leading-snug text-center"
                   >
                     {sampleProduct?.title || 'سویشرت بائنس گتر راه راه طوسی سفید'}
                   </div>

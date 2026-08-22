@@ -322,7 +322,7 @@
                                         <canvas id="lbl-barcode-canvas" class="hidden"></canvas>
                                     </div>
                                     <!-- Farsi title under barcode -->
-                                    <div id="lbl-title" class="font-bold text-slate-900 truncate w-full px-1 leading-tight text-xs">سویشرت بائنس گتر راه راه طوسی سفید</div>
+                                    <div id="lbl-title" class="font-bold text-slate-900 w-full px-1 leading-snug text-xs" style="display: -webkit-box; -webkit-line-clamp: 2; -webkit-box-orient: vertical; overflow: hidden; word-break: break-word;">سویشرت بائنس گتر راه راه طوسی سفید</div>
                                     <!-- Size / Subtitle at bottom -->
                                     <div id="lbl-subtitle" class="font-bold text-slate-900 truncate w-full px-1 leading-tight text-xs">سایز: 40</div>
                                     <!-- Price -->
@@ -723,7 +723,7 @@
                         labelCard.style.width = `${labelConfig.width}mm`;
                         labelCard.style.height = `${labelConfig.height}mm`;
 
-                        const titleDiv = labelConfig.showTitle ? `<div style="font-size:${labelConfig.fontSizeTitle}pt; margin-bottom:${labelConfig.gapTitleToSubtitle !== undefined ? labelConfig.gapTitleToSubtitle : 2}px;" class="font-bold text-slate-900 truncate w-full px-0.5 leading-tight">${tTitle}</div>` : '';
+                        const titleDiv = labelConfig.showTitle ? `<div style="font-size:${labelConfig.fontSizeTitle}pt; margin-bottom:${labelConfig.gapTitleToSubtitle !== undefined ? labelConfig.gapTitleToSubtitle : 2}px; display: -webkit-box; -webkit-line-clamp: 2; -webkit-box-orient: vertical; overflow: hidden; word-break: break-word;" class="font-bold text-slate-900 w-full px-0.5 leading-snug">${tTitle}</div>` : '';
                         const subDiv = (labelConfig.showSubtitle && sSub) ? `<div style="font-size:${labelConfig.fontSizeSubtitle}pt" class="font-bold text-slate-900 truncate w-full px-0.5 leading-tight">${sSub}</div>` : '';
                         const priceDiv = (labelConfig.showPrice && pPrice) ? `<div style="font-size:${labelConfig.fontSizePrice}pt" class="font-extrabold text-slate-900 w-full px-0.5 leading-tight border-t border-slate-200 pt-0.5">قیمت: ${pPrice} تومان</div>` : '';
 
