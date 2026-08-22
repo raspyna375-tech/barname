@@ -132,6 +132,7 @@ export default function ExcelUploader({ onDataParsed, parsedData, selectedSheet,
     // Fallbacks if not detected
     if (!mapping.barcode && headers.length > 0) mapping.barcode = headers[0];
     if (!mapping.title && headers.length > 1) mapping.title = headers[1];
+    if (!mapping.subtitle && headers.length > 2) mapping.subtitle = headers[2];
 
     return mapping;
   };
@@ -325,14 +326,14 @@ export default function ExcelUploader({ onDataParsed, parsedData, selectedSheet,
               {/* Subtitle / SKU Field */}
               <div>
                 <label className="block text-xs font-bold text-slate-700 mb-1">
-                  ستون توضیحات فرعی / برند / سایز (اختیاری)
+                  ستون سایز / مشخصات / توضیحات فرعی <span className="text-red-500">*</span>
                 </label>
                 <select
                   value={columnMapping.subtitle || ''}
                   onChange={(e) => setColumnMapping({ ...columnMapping, subtitle: e.target.value })}
                   className="w-full bg-white border border-slate-300 rounded-lg p-2 text-sm focus:ring-2 focus:ring-emerald-500 outline-none"
                 >
-                  <option value="">-- عدم نمایش --</option>
+                  <option value="">-- انتخاب کنید --</option>
                   {activeHeaders.map((h) => (
                     <option key={h} value={h}>{h}</option>
                   ))}
