@@ -11,11 +11,10 @@ export default function LabelConfigurator({ config, setConfig, sampleProduct }) 
   };
 
   const presetSizes = [
+    { name: '⭐ رول ۲ ردیفه (107x27 میلی‌متر)', width: 51.5, height: 27, cols: 2, gapX: 2, gapY: 2, unit: 'mm' },
     { name: 'حرارتی تک ردیفه (50x30 میلی‌متر)', width: 50, height: 30, cols: 1, gapX: 0, gapY: 2, unit: 'mm' },
     { name: 'حرارتی دو ردیفه (40x25 میلی‌متر)', width: 40, height: 25, cols: 2, gapX: 3, gapY: 2, unit: 'mm' },
-    { name: 'حرارتی سه ردیفه (31x21 میلی‌متر)', width: 31, height: 21, cols: 3, gapX: 2, gapY: 2, unit: 'mm' },
     { name: 'لیبل استاندارد A4 (24 تایی - 70x37 mm)', width: 70, height: 37, cols: 3, gapX: 2, gapY: 0, marginTop: 10, marginLeft: 5, unit: 'mm' },
-    { name: 'لیبل مربع بزرگ (60x60 میلی‌متر)', width: 60, height: 60, cols: 1, gapX: 0, gapY: 5, unit: 'mm' },
   ];
 
   const applyPreset = (preset) => {
@@ -262,40 +261,43 @@ export default function LabelConfigurator({ config, setConfig, sampleProduct }) 
                 style={{
                   width: `${config.width * 3.78}px`,
                   height: `${config.height * 3.78}px`,
-                  padding: '4px',
+                  padding: '2px 4px',
                   boxSizing: 'border-box'
                 }}
-                className={`bg-white text-slate-900 rounded flex flex-col justify-between items-center text-center shadow-md relative overflow-hidden transition-all ${
+                className={`bg-white text-slate-900 rounded-md flex flex-col justify-between items-center text-center shadow-md relative overflow-hidden transition-all ${
                   config.showBorder ? 'border border-slate-400' : ''
                 }`}
               >
-                {/* Title */}
-                {config.showTitle && (
-                  <div
-                    style={{ fontSize: `${config.fontSizeTitle}px` }}
-                    className="font-bold text-slate-900 truncate w-full px-1 leading-tight"
-                  >
-                    {sampleProduct?.title || 'نام محصول نمونه (پوشاک)'}
-                  </div>
-                )}
-
-                {/* Subtitle */}
-                {config.showSubtitle && sampleProduct?.subtitle && (
-                  <div className="text-[10px] text-slate-600 truncate w-full px-1">
-                    {sampleProduct.subtitle}
-                  </div>
-                )}
-
-                {/* Barcode Graphic */}
-                <div className="my-auto w-full flex justify-center items-center">
+                {/* Barcode Graphic on top, matching image.png.jpeg */}
+                <div className="w-full flex justify-center items-center">
                   <BarcodeGenerator
-                    value={sampleProduct?.barcode || '6260001234567'}
+                    value={sampleProduct?.barcode || '15700140'}
                     type={config.barcodeType}
                     height={config.barcodeHeight}
                     showText={true}
-                    fontSize={10}
+                    fontSize={11}
                   />
                 </div>
+
+                {/* Title below barcode */}
+                {config.showTitle && (
+                  <div
+                    style={{ fontSize: `${config.fontSizeTitle}px` }}
+                    className="font-bold text-slate-900 truncate w-full px-0.5 leading-tight text-center"
+                  >
+                    {sampleProduct?.title || 'سسرت بائنس گتر راه راه طوسی سفید'}
+                  </div>
+                )}
+
+                {/* Subtitle / Size at bottom */}
+                {config.showSubtitle && (
+                  <div
+                    style={{ fontSize: `${config.fontSizeTitle}px` }}
+                    className="font-bold text-slate-900 truncate w-full px-0.5 leading-tight text-center"
+                  >
+                    {sampleProduct?.subtitle || 'سایز: 40'}
+                  </div>
+                )}
 
                 {/* Price */}
                 {config.showPrice && (

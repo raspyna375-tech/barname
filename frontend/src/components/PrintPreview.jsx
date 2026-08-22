@@ -113,32 +113,15 @@ export default function PrintPreview({ parsedData, selectedSheet, columnMapping,
               style={{
                 width: `${config.width}mm`,
                 height: `${config.height}mm`,
-                padding: '1.5mm',
+                padding: '1mm 1.5mm',
                 boxSizing: 'border-box'
               }}
-              className={`label-card bg-white text-slate-900 rounded flex flex-col justify-between items-center text-center relative overflow-hidden ${
+              className={`label-card bg-white text-slate-900 rounded-md flex flex-col justify-between items-center text-center relative overflow-hidden ${
                 config.showBorder ? 'border border-slate-400' : ''
               }`}
             >
-              {/* Title */}
-              {config.showTitle && (
-                <div
-                  style={{ fontSize: `${config.fontSizeTitle}pt` }}
-                  className="font-bold text-slate-900 truncate w-full px-0.5 leading-tight"
-                >
-                  {lbl.title}
-                </div>
-              )}
-
-              {/* Subtitle */}
-              {config.showSubtitle && lbl.subtitle && (
-                <div className="text-[8pt] text-slate-600 truncate w-full px-0.5">
-                  {lbl.subtitle}
-                </div>
-              )}
-
-              {/* Barcode SVG/Canvas */}
-              <div className="my-auto w-full flex justify-center items-center">
+              {/* Barcode graphic on top */}
+              <div className="w-full flex justify-center items-center">
                 <BarcodeGenerator
                   value={lbl.barcode}
                   type={config.barcodeType}
@@ -147,6 +130,26 @@ export default function PrintPreview({ parsedData, selectedSheet, columnMapping,
                   fontSize={8}
                 />
               </div>
+
+              {/* Title below barcode */}
+              {config.showTitle && (
+                <div
+                  style={{ fontSize: `${config.fontSizeTitle}pt` }}
+                  className="font-bold text-slate-900 truncate w-full px-0.5 leading-tight text-center"
+                >
+                  {lbl.title}
+                </div>
+              )}
+
+              {/* Subtitle / Size at bottom */}
+              {config.showSubtitle && lbl.subtitle && (
+                <div
+                  style={{ fontSize: `${config.fontSizeTitle}pt` }}
+                  className="font-bold text-slate-900 truncate w-full px-0.5 leading-tight text-center"
+                >
+                  {lbl.subtitle}
+                </div>
+              )}
 
               {/* Price */}
               {config.showPrice && lbl.price && (

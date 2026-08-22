@@ -17,21 +17,21 @@ export default function App() {
   });
 
   const [config, setConfig] = useState({
-    width: 50, // mm
-    height: 30, // mm
-    cols: 1,
-    gapX: 0, // mm
+    width: 51.5, // mm (for total 107mm width across 2 columns + 2mm gap)
+    height: 27, // mm
+    cols: 2,
+    gapX: 2, // mm
     gapY: 2, // mm
-    marginTop: 0,
-    marginLeft: 0,
+    marginTop: 2,
+    marginLeft: 2,
     barcodeType: 'CODE128',
-    barcodeHeight: 35,
-    fontSizeTitle: 10,
-    fontSizePrice: 10,
+    barcodeHeight: 28,
+    fontSizeTitle: 9,
+    fontSizePrice: 9,
     showTitle: true,
-    showPrice: true,
+    showPrice: false,
     showSubtitle: true,
-    showBorder: true,
+    showBorder: false,
   });
 
   const sampleProduct = React.useMemo(() => {
