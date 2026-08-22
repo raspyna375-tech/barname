@@ -268,6 +268,25 @@
                                 </div>
                             </div>
 
+                            <!-- Section Spacing Controls -->
+                            <div class="mt-4 pt-3 border-t border-slate-200">
+                                <h4 class="text-xs font-bold text-slate-700 mb-2">تنظیم فاصله بین بخش‌های داخل بارکد (میلی‌متر / پیکسل):</h4>
+                                <div class="grid grid-cols-1 sm:grid-cols-3 gap-3">
+                                    <div>
+                                        <label class="block text-[11px] text-slate-600 mb-1">فاصله بارکد تا ارقام</label>
+                                        <input type="number" id="cfg-gap-bc-to-digits" value="1" min="0" max="20" onchange="updateConfig()" class="w-full bg-white border border-slate-300 rounded-lg p-1.5 text-xs text-center font-bold outline-none focus:ring-2 focus:ring-emerald-500">
+                                    </div>
+                                    <div>
+                                        <label class="block text-[11px] text-slate-600 mb-1">فاصله ارقام تا نام کالا</label>
+                                        <input type="number" id="cfg-gap-digits-to-title" value="2" min="0" max="20" onchange="updateConfig()" class="w-full bg-white border border-slate-300 rounded-lg p-1.5 text-xs text-center font-bold outline-none focus:ring-2 focus:ring-emerald-500">
+                                    </div>
+                                    <div>
+                                        <label class="block text-[11px] text-slate-600 mb-1">فاصله نام تا سایز / توضیحات</label>
+                                        <input type="number" id="cfg-gap-title-to-sub" value="2" min="0" max="20" onchange="updateConfig()" class="w-full bg-white border border-slate-300 rounded-lg p-1.5 text-xs text-center font-bold outline-none focus:ring-2 focus:ring-emerald-500">
+                                    </div>
+                                </div>
+                            </div>
+
                             <div class="mt-4 pt-3 border-t border-slate-200 flex flex-wrap gap-4 text-xs">
                                 <label class="flex items-center gap-1.5 cursor-pointer">
                                     <input type="checkbox" id="cfg-show-title" checked onchange="updateConfig()" class="rounded text-emerald-600 focus:ring-emerald-500 h-4 w-4">
@@ -381,6 +400,9 @@
             fontSizeTitle: 9,
             fontSizeSubtitle: 9,
             fontSizePrice: 9,
+            gapBarcodeToDigits: 1,
+            gapDigitsToTitle: 2,
+            gapTitleToSubtitle: 2,
             showTitle: true,
             showPrice: false,
             showSubtitle: true,
@@ -563,6 +585,9 @@
             labelConfig.fontSizeTitle = Number(document.getElementById('cfg-font-title').value) || 9;
             labelConfig.fontSizeSubtitle = Number(document.getElementById('cfg-font-subtitle').value) || 9;
             labelConfig.fontSizePrice = Number(document.getElementById('cfg-font-price').value) || 9;
+            labelConfig.gapBarcodeToDigits = Number(document.getElementById('cfg-gap-bc-to-digits').value) ?? 1;
+            labelConfig.gapDigitsToTitle = Number(document.getElementById('cfg-gap-digits-to-title').value) ?? 2;
+            labelConfig.gapTitleToSubtitle = Number(document.getElementById('cfg-gap-title-to-sub').value) ?? 2;
             labelConfig.showTitle = document.getElementById('cfg-show-title').checked;
             labelConfig.showPrice = document.getElementById('cfg-show-price').checked;
             labelConfig.showSubtitle = document.getElementById('cfg-show-subtitle').checked;
@@ -603,9 +628,15 @@
                 if (columnMapping.subtitle && row[columnMapping.subtitle]) subtitleVal = row[columnMapping.subtitle];
             }
 
+            const barcodeBox = document.getElementById('lbl-barcode-box');
+            if (barcodeBox) {
+                barcodeBox.style.marginBottom = `${labelConfig.gapDigitsToTitle !== undefined ? labelConfig.gapDigitsToTitle : 2}px`;
+            }
+
             const titleElem = document.getElementById('lbl-title');
             titleElem.innerText = titleVal;
             titleElem.style.fontSize = `${labelConfig.fontSizeTitle}px`;
+            titleElem.style.marginBottom = `${labelConfig.gapTitleToSubtitle !== undefined ? labelConfig.gapTitleToSubtitle : 2}px`;
             titleElem.style.display = labelConfig.showTitle ? 'block' : 'none';
 
             const subElem = document.getElementById('lbl-subtitle');
@@ -644,10 +675,11 @@
                         height: labelConfig.barcodeHeight,
                         displayValue: true,
                         fontSize: labelConfig.fontSizeBarcodeDigits,
+                        textMargin: labelConfig.gapBarcodeToDigits !== undefined ? labelConfig.gapBarcodeToDigits : 1,
                         margin: 2
                     });
                 } catch(e) {
-                    JsBarcode(svg, barcodeVal, { format: 'CODE128', width: 1.6, height: labelConfig.barcodeHeight, displayValue: true, fontSize: labelConfig.fontSizeBarcodeDigits, margin: 2 });
+                    JsBarcode(svg, barcodeVal, { format: 'CODE128', width: 1.6, height: labelConfig.barcodeHeight, displayValue: true, fontSize: labelConfig.fontSizeBarcodeDigits, textMargin: labelConfig.gapBarcodeToDigits !== undefined ? labelConfig.gapBarcodeToDigits : 1, margin: 2 });
                 }
             }
         }
@@ -691,13 +723,13 @@
                         labelCard.style.width = `${labelConfig.width}mm`;
                         labelCard.style.height = `${labelConfig.height}mm`;
 
-                        const titleDiv = labelConfig.showTitle ? `<div style="font-size:${labelConfig.fontSizeTitle}pt" class="font-bold text-slate-900 truncate w-full px-0.5 leading-tight">${tTitle}</div>` : '';
+                        const titleDiv = labelConfig.showTitle ? `<div style="font-size:${labelConfig.fontSizeTitle}pt; margin-bottom:${labelConfig.gapTitleToSubtitle !== undefined ? labelConfig.gapTitleToSubtitle : 2}px;" class="font-bold text-slate-900 truncate w-full px-0.5 leading-tight">${tTitle}</div>` : '';
                         const subDiv = (labelConfig.showSubtitle && sSub) ? `<div style="font-size:${labelConfig.fontSizeSubtitle}pt" class="font-bold text-slate-900 truncate w-full px-0.5 leading-tight">${sSub}</div>` : '';
                         const priceDiv = (labelConfig.showPrice && pPrice) ? `<div style="font-size:${labelConfig.fontSizePrice}pt" class="font-extrabold text-slate-900 w-full px-0.5 leading-tight border-t border-slate-200 pt-0.5">قیمت: ${pPrice} تومان</div>` : '';
 
                         const barcodeSvgId = `print-bc-${rIdx}-${q}`;
                         labelCard.innerHTML = `
-                            <div class="w-full flex justify-center items-center">
+                            <div class="w-full flex justify-center items-center" style="margin-bottom:${labelConfig.gapDigitsToTitle !== undefined ? labelConfig.gapDigitsToTitle : 2}px;">
                                 <svg id="${barcodeSvgId}"></svg>
                             </div>
                             ${titleDiv}
@@ -711,9 +743,9 @@
                             const svgObj = document.getElementById(barcodeSvgId);
                             if (svgObj && bCode) {
                                 try {
-                                    JsBarcode(svgObj, bCode, { format: labelConfig.barcodeType === 'QR' ? 'CODE128' : labelConfig.barcodeType, width: 1.5, height: labelConfig.barcodeHeight, displayValue: true, fontSize: labelConfig.fontSizeBarcodeDigits, margin: 1 });
+                                    JsBarcode(svgObj, bCode, { format: labelConfig.barcodeType === 'QR' ? 'CODE128' : labelConfig.barcodeType, width: 1.5, height: labelConfig.barcodeHeight, displayValue: true, fontSize: labelConfig.fontSizeBarcodeDigits, textMargin: labelConfig.gapBarcodeToDigits !== undefined ? labelConfig.gapBarcodeToDigits : 1, margin: 1 });
                                 } catch(e) {
-                                    JsBarcode(svgObj, bCode, { format: 'CODE128', width: 1.5, height: labelConfig.barcodeHeight, displayValue: true, fontSize: labelConfig.fontSizeBarcodeDigits, margin: 1 });
+                                    JsBarcode(svgObj, bCode, { format: 'CODE128', width: 1.5, height: labelConfig.barcodeHeight, displayValue: true, fontSize: labelConfig.fontSizeBarcodeDigits, textMargin: labelConfig.gapBarcodeToDigits !== undefined ? labelConfig.gapBarcodeToDigits : 1, margin: 1 });
                                 }
                             }
                         }, 10);

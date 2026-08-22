@@ -2,7 +2,7 @@ import React, { useEffect, useRef } from 'react';
 import JsBarcode from 'jsbarcode';
 import bwipjs from 'bwip-js';
 
-export default function BarcodeGenerator({ value, type = 'CODE128', height = 40, showText = true, fontSize = 12 }) {
+export default function BarcodeGenerator({ value, type = 'CODE128', height = 40, showText = true, fontSize = 12, textMargin = 1 }) {
   const svgRef = useRef(null);
   const canvasRef = useRef(null);
 
@@ -36,6 +36,7 @@ export default function BarcodeGenerator({ value, type = 'CODE128', height = 40,
             height: height,
             displayValue: showText,
             fontSize: fontSize,
+            textMargin: textMargin,
             margin: 2,
             font: 'Tahoma, Arial, sans-serif'
           });
@@ -50,6 +51,7 @@ export default function BarcodeGenerator({ value, type = 'CODE128', height = 40,
               height: height,
               displayValue: showText,
               fontSize: fontSize,
+              textMargin: textMargin,
               margin: 2
             });
           }
@@ -58,7 +60,7 @@ export default function BarcodeGenerator({ value, type = 'CODE128', height = 40,
         }
       }
     }
-  }, [value, type, height, showText, fontSize]);
+  }, [value, type, height, showText, fontSize, textMargin]);
 
   if (!value) {
     return <div className="text-xs text-red-500 italic">بدون کد بارکد</div>;

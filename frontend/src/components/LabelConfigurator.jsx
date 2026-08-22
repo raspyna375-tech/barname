@@ -135,6 +135,46 @@ export default function LabelConfigurator({ config, setConfig, sampleProduct }) 
                 />
               </div>
             </div>
+
+            {/* Section Spacing Controls */}
+            <div className="mt-4 pt-3 border-t border-slate-200">
+              <h4 className="text-xs font-bold text-slate-700 mb-2">تنظیم فاصله بین بخش‌های داخل بارکد (میلی‌متر / پیکسل):</h4>
+              <div className="grid grid-cols-1 sm:grid-cols-3 gap-3">
+                <div>
+                  <label className="block text-[11px] text-slate-600 mb-1">فاصله بارکد تا ارقام</label>
+                  <input
+                    type="number"
+                    min="0"
+                    max="20"
+                    value={config.gapBarcodeToDigits !== undefined ? config.gapBarcodeToDigits : 1}
+                    onChange={(e) => handleChange('gapBarcodeToDigits', Number(e.target.value))}
+                    className="w-full bg-white border border-slate-300 rounded-lg p-1.5 text-xs text-center font-bold outline-none focus:ring-2 focus:ring-emerald-500"
+                  />
+                </div>
+                <div>
+                  <label className="block text-[11px] text-slate-600 mb-1">فاصله ارقام تا نام کالا</label>
+                  <input
+                    type="number"
+                    min="0"
+                    max="20"
+                    value={config.gapDigitsToTitle !== undefined ? config.gapDigitsToTitle : 2}
+                    onChange={(e) => handleChange('gapDigitsToTitle', Number(e.target.value))}
+                    className="w-full bg-white border border-slate-300 rounded-lg p-1.5 text-xs text-center font-bold outline-none focus:ring-2 focus:ring-emerald-500"
+                  />
+                </div>
+                <div>
+                  <label className="block text-[11px] text-slate-600 mb-1">فاصله نام تا سایز / توضیحات</label>
+                  <input
+                    type="number"
+                    min="0"
+                    max="20"
+                    value={config.gapTitleToSubtitle !== undefined ? config.gapTitleToSubtitle : 2}
+                    onChange={(e) => handleChange('gapTitleToSubtitle', Number(e.target.value))}
+                    className="w-full bg-white border border-slate-300 rounded-lg p-1.5 text-xs text-center font-bold outline-none focus:ring-2 focus:ring-emerald-500"
+                  />
+                </div>
+              </div>
+            </div>
           </div>
 
           {/* Barcode & Content Settings */}
@@ -293,20 +333,27 @@ export default function LabelConfigurator({ config, setConfig, sampleProduct }) 
                 }`}
               >
                 {/* Barcode Graphic on top */}
-                <div className="w-full flex justify-center items-center">
+                <div
+                  className="w-full flex justify-center items-center"
+                  style={{ marginBottom: `${config.gapDigitsToTitle !== undefined ? config.gapDigitsToTitle : 2}px` }}
+                >
                   <BarcodeGenerator
                     value={sampleProduct?.barcode || '15700140'}
                     type={config.barcodeType}
                     height={config.barcodeHeight}
                     showText={true}
                     fontSize={config.fontSizeBarcodeText || 11}
+                    textMargin={config.gapBarcodeToDigits !== undefined ? config.gapBarcodeToDigits : 1}
                   />
                 </div>
 
                 {/* Title below barcode */}
                 {config.showTitle && (
                   <div
-                    style={{ fontSize: `${config.fontSizeTitle}px` }}
+                    style={{
+                      fontSize: `${config.fontSizeTitle}px`,
+                      marginBottom: `${config.gapTitleToSubtitle !== undefined ? config.gapTitleToSubtitle : 2}px`
+                    }}
                     className="font-bold text-slate-900 truncate w-full px-0.5 leading-tight text-center"
                   >
                     {sampleProduct?.title || 'سویشرت بائنس گتر راه راه طوسی سفید'}

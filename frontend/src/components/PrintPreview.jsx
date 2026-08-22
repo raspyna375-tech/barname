@@ -121,20 +121,27 @@ export default function PrintPreview({ parsedData, selectedSheet, columnMapping,
               }`}
             >
               {/* Barcode graphic on top */}
-              <div className="w-full flex justify-center items-center">
+              <div
+                className="w-full flex justify-center items-center"
+                style={{ marginBottom: `${config.gapDigitsToTitle !== undefined ? config.gapDigitsToTitle : 2}px` }}
+              >
                 <BarcodeGenerator
                   value={lbl.barcode}
                   type={config.barcodeType}
                   height={config.barcodeHeight}
                   showText={true}
                   fontSize={config.fontSizeBarcodeText || 11}
+                  textMargin={config.gapBarcodeToDigits !== undefined ? config.gapBarcodeToDigits : 1}
                 />
               </div>
 
               {/* Title below barcode */}
               {config.showTitle && (
                 <div
-                  style={{ fontSize: `${config.fontSizeTitle}pt` }}
+                  style={{
+                    fontSize: `${config.fontSizeTitle}pt`,
+                    marginBottom: `${config.gapTitleToSubtitle !== undefined ? config.gapTitleToSubtitle : 2}px`
+                  }}
                   className="font-bold text-slate-900 truncate w-full px-0.5 leading-tight text-center"
                 >
                   {lbl.title}

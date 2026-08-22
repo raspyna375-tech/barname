@@ -30,6 +30,9 @@ export default function App() {
     fontSizeTitle: 9,
     fontSizeSubtitle: 9,
     fontSizePrice: 9,
+    gapBarcodeToDigits: 1, // mm or px spacing between barcode graphic and digits
+    gapDigitsToTitle: 2,   // mm or px spacing between barcode digits and product title
+    gapTitleToSubtitle: 2, // mm or px spacing between product title and size/subtitle
     showTitle: true,
     showPrice: false,
     showSubtitle: true,
