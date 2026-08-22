@@ -127,7 +127,7 @@ export default function PrintPreview({ parsedData, selectedSheet, columnMapping,
                   type={config.barcodeType}
                   height={config.barcodeHeight}
                   showText={true}
-                  fontSize={8}
+                  fontSize={config.fontSizeBarcodeText || 11}
                 />
               </div>
 
@@ -144,7 +144,7 @@ export default function PrintPreview({ parsedData, selectedSheet, columnMapping,
               {/* Subtitle / Size at bottom */}
               {config.showSubtitle && lbl.subtitle && (
                 <div
-                  style={{ fontSize: `${config.fontSizeTitle}pt` }}
+                  style={{ fontSize: `${config.fontSizeSubtitle || 9}pt` }}
                   className="font-bold text-slate-900 truncate w-full px-0.5 leading-tight text-center"
                 >
                   {lbl.subtitle}

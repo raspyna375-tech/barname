@@ -163,38 +163,62 @@ export default function LabelConfigurator({ config, setConfig, sampleProduct }) 
               </div>
 
               <div>
-                <label className="block text-xs text-slate-600 font-semibold mb-1">ارتفاع بارکد (میلی‌متر)</label>
+                <label className="block text-xs text-slate-600 font-semibold mb-1">ارتفاع گرافیک بارکد (میلی‌متر)</label>
                 <input
                   type="number"
                   min="10"
                   max="100"
                   value={config.barcodeHeight}
                   onChange={(e) => handleChange('barcodeHeight', Number(e.target.value))}
-                  className="w-full bg-white border border-slate-300 rounded-lg p-2 text-sm text-center outline-none focus:ring-2 focus:ring-emerald-500"
+                  className="w-full bg-white border border-slate-300 rounded-lg p-2 text-sm text-center font-bold text-emerald-700 outline-none focus:ring-2 focus:ring-emerald-500"
                 />
               </div>
 
               <div>
-                <label className="block text-xs text-slate-600 font-semibold mb-1">اندازه فونت عنوان محصول</label>
+                <label className="block text-xs text-slate-600 font-semibold mb-1">اندازه ارقام / کد بارکد</label>
+                <input
+                  type="number"
+                  min="6"
+                  max="24"
+                  value={config.fontSizeBarcodeText || 11}
+                  onChange={(e) => handleChange('fontSizeBarcodeText', Number(e.target.value))}
+                  className="w-full bg-white border border-slate-300 rounded-lg p-2 text-sm text-center font-bold text-emerald-700 outline-none focus:ring-2 focus:ring-emerald-500"
+                />
+              </div>
+
+              <div>
+                <label className="block text-xs text-slate-600 font-semibold mb-1">اندازه فونت نام / عنوان کالا</label>
                 <input
                   type="number"
                   min="6"
                   max="24"
                   value={config.fontSizeTitle}
                   onChange={(e) => handleChange('fontSizeTitle', Number(e.target.value))}
-                  className="w-full bg-white border border-slate-300 rounded-lg p-2 text-sm text-center outline-none focus:ring-2 focus:ring-emerald-500"
+                  className="w-full bg-white border border-slate-300 rounded-lg p-2 text-sm text-center font-bold text-emerald-700 outline-none focus:ring-2 focus:ring-emerald-500"
                 />
               </div>
 
               <div>
-                <label className="block text-xs text-slate-600 font-semibold mb-1">اندازه فونت قیمت / کد</label>
+                <label className="block text-xs text-slate-600 font-semibold mb-1">اندازه فونت سایز / توضیحات کالا</label>
+                <input
+                  type="number"
+                  min="6"
+                  max="24"
+                  value={config.fontSizeSubtitle || 9}
+                  onChange={(e) => handleChange('fontSizeSubtitle', Number(e.target.value))}
+                  className="w-full bg-white border border-slate-300 rounded-lg p-2 text-sm text-center font-bold text-emerald-700 outline-none focus:ring-2 focus:ring-emerald-500"
+                />
+              </div>
+
+              <div>
+                <label className="block text-xs text-slate-600 font-semibold mb-1">اندازه فونت قیمت کالا</label>
                 <input
                   type="number"
                   min="6"
                   max="24"
                   value={config.fontSizePrice}
                   onChange={(e) => handleChange('fontSizePrice', Number(e.target.value))}
-                  className="w-full bg-white border border-slate-300 rounded-lg p-2 text-sm text-center outline-none focus:ring-2 focus:ring-emerald-500"
+                  className="w-full bg-white border border-slate-300 rounded-lg p-2 text-sm text-center font-bold outline-none focus:ring-2 focus:ring-emerald-500"
                 />
               </div>
             </div>
@@ -268,14 +292,14 @@ export default function LabelConfigurator({ config, setConfig, sampleProduct }) 
                   config.showBorder ? 'border border-slate-400' : ''
                 }`}
               >
-                {/* Barcode Graphic on top, matching image.png.jpeg */}
+                {/* Barcode Graphic on top */}
                 <div className="w-full flex justify-center items-center">
                   <BarcodeGenerator
                     value={sampleProduct?.barcode || '15700140'}
                     type={config.barcodeType}
                     height={config.barcodeHeight}
                     showText={true}
-                    fontSize={11}
+                    fontSize={config.fontSizeBarcodeText || 11}
                   />
                 </div>
 
@@ -285,14 +309,14 @@ export default function LabelConfigurator({ config, setConfig, sampleProduct }) 
                     style={{ fontSize: `${config.fontSizeTitle}px` }}
                     className="font-bold text-slate-900 truncate w-full px-0.5 leading-tight text-center"
                   >
-                    {sampleProduct?.title || 'سسرت بائنس گتر راه راه طوسی سفید'}
+                    {sampleProduct?.title || 'سویشرت بائنس گتر راه راه طوسی سفید'}
                   </div>
                 )}
 
                 {/* Subtitle / Size at bottom */}
                 {config.showSubtitle && (
                   <div
-                    style={{ fontSize: `${config.fontSizeTitle}px` }}
+                    style={{ fontSize: `${config.fontSizeSubtitle || 9}px` }}
                     className="font-bold text-slate-900 truncate w-full px-0.5 leading-tight text-center"
                   >
                     {sampleProduct?.subtitle || 'سایز: 40'}

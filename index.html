@@ -232,7 +232,7 @@
 
                         <!-- Barcode Settings -->
                         <div class="bg-slate-50 p-4 rounded-xl border border-slate-200">
-                            <h3 class="text-sm font-bold text-slate-800 mb-3">تنظیمات نوع بارکد و فونت:</h3>
+                            <h3 class="text-sm font-bold text-slate-800 mb-3">تنظیمات نوع بارکد و اندازه بخش‌ها:</h3>
                             <div class="grid grid-cols-1 sm:grid-cols-2 gap-4">
                                 <div>
                                     <label class="block text-xs text-slate-600 font-semibold mb-1">نوع و استاندارد بارکد</label>
@@ -247,16 +247,24 @@
                                     </select>
                                 </div>
                                 <div>
-                                    <label class="block text-xs text-slate-600 font-semibold mb-1">ارتفاع بارکد (میلی‌متر)</label>
-                                    <input type="number" id="cfg-barcode-height" value="35" min="10" max="100" onchange="updateConfig()" class="w-full bg-white border border-slate-300 rounded-lg p-2 text-sm text-center outline-none focus:ring-2 focus:ring-emerald-500">
+                                    <label class="block text-xs text-slate-600 font-semibold mb-1">ارتفاع گرافیک بارکد (میلی‌متر)</label>
+                                    <input type="number" id="cfg-barcode-height" value="28" min="10" max="100" onchange="updateConfig()" class="w-full bg-white border border-slate-300 rounded-lg p-2 text-sm text-center font-bold text-emerald-700 outline-none focus:ring-2 focus:ring-emerald-500">
                                 </div>
                                 <div>
-                                    <label class="block text-xs text-slate-600 font-semibold mb-1">اندازه فونت عنوان</label>
-                                    <input type="number" id="cfg-font-title" value="10" min="6" max="24" onchange="updateConfig()" class="w-full bg-white border border-slate-300 rounded-lg p-2 text-sm text-center outline-none focus:ring-2 focus:ring-emerald-500">
+                                    <label class="block text-xs text-slate-600 font-semibold mb-1">اندازه ارقام / کد بارکد</label>
+                                    <input type="number" id="cfg-font-barcode-digits" value="11" min="6" max="24" onchange="updateConfig()" class="w-full bg-white border border-slate-300 rounded-lg p-2 text-sm text-center font-bold text-emerald-700 outline-none focus:ring-2 focus:ring-emerald-500">
                                 </div>
                                 <div>
-                                    <label class="block text-xs text-slate-600 font-semibold mb-1">اندازه فونت قیمت</label>
-                                    <input type="number" id="cfg-font-price" value="10" min="6" max="24" onchange="updateConfig()" class="w-full bg-white border border-slate-300 rounded-lg p-2 text-sm text-center outline-none focus:ring-2 focus:ring-emerald-500">
+                                    <label class="block text-xs text-slate-600 font-semibold mb-1">اندازه فونت نام / عنوان کالا</label>
+                                    <input type="number" id="cfg-font-title" value="9" min="6" max="24" onchange="updateConfig()" class="w-full bg-white border border-slate-300 rounded-lg p-2 text-sm text-center font-bold text-emerald-700 outline-none focus:ring-2 focus:ring-emerald-500">
+                                </div>
+                                <div>
+                                    <label class="block text-xs text-slate-600 font-semibold mb-1">اندازه فونت سایز / توضیحات کالا</label>
+                                    <input type="number" id="cfg-font-subtitle" value="9" min="6" max="24" onchange="updateConfig()" class="w-full bg-white border border-slate-300 rounded-lg p-2 text-sm text-center font-bold text-emerald-700 outline-none focus:ring-2 focus:ring-emerald-500">
+                                </div>
+                                <div>
+                                    <label class="block text-xs text-slate-600 font-semibold mb-1">اندازه فونت قیمت کالا</label>
+                                    <input type="number" id="cfg-font-price" value="9" min="6" max="24" onchange="updateConfig()" class="w-full bg-white border border-slate-300 rounded-lg p-2 text-sm text-center outline-none focus:ring-2 focus:ring-emerald-500">
                                 </div>
                             </div>
 
@@ -369,7 +377,9 @@
             marginTop: 2,
             barcodeType: 'CODE128',
             barcodeHeight: 28,
+            fontSizeBarcodeDigits: 11,
             fontSizeTitle: 9,
+            fontSizeSubtitle: 9,
             fontSizePrice: 9,
             showTitle: true,
             showPrice: false,
@@ -541,16 +551,18 @@
         }
 
         function updateConfig() {
-            labelConfig.width = Number(document.getElementById('cfg-width').value) || 50;
-            labelConfig.height = Number(document.getElementById('cfg-height').value) || 30;
-            labelConfig.cols = Number(document.getElementById('cfg-cols').value) || 1;
-            labelConfig.gapX = Number(document.getElementById('cfg-gap-x').value) || 0;
+            labelConfig.width = Number(document.getElementById('cfg-width').value) || 51.5;
+            labelConfig.height = Number(document.getElementById('cfg-height').value) || 27;
+            labelConfig.cols = Number(document.getElementById('cfg-cols').value) || 2;
+            labelConfig.gapX = Number(document.getElementById('cfg-gap-x').value) || 2;
             labelConfig.gapY = Number(document.getElementById('cfg-gap-y').value) || 2;
             labelConfig.marginTop = Number(document.getElementById('cfg-margin-top').value) || 0;
             labelConfig.barcodeType = document.getElementById('cfg-barcode-type').value;
-            labelConfig.barcodeHeight = Number(document.getElementById('cfg-barcode-height').value) || 35;
-            labelConfig.fontSizeTitle = Number(document.getElementById('cfg-font-title').value) || 10;
-            labelConfig.fontSizePrice = Number(document.getElementById('cfg-font-price').value) || 10;
+            labelConfig.barcodeHeight = Number(document.getElementById('cfg-barcode-height').value) || 28;
+            labelConfig.fontSizeBarcodeDigits = Number(document.getElementById('cfg-font-barcode-digits').value) || 11;
+            labelConfig.fontSizeTitle = Number(document.getElementById('cfg-font-title').value) || 9;
+            labelConfig.fontSizeSubtitle = Number(document.getElementById('cfg-font-subtitle').value) || 9;
+            labelConfig.fontSizePrice = Number(document.getElementById('cfg-font-price').value) || 9;
             labelConfig.showTitle = document.getElementById('cfg-show-title').checked;
             labelConfig.showPrice = document.getElementById('cfg-show-price').checked;
             labelConfig.showSubtitle = document.getElementById('cfg-show-subtitle').checked;
@@ -598,6 +610,7 @@
 
             const subElem = document.getElementById('lbl-subtitle');
             subElem.innerText = subtitleVal;
+            subElem.style.fontSize = `${labelConfig.fontSizeSubtitle}px`;
             subElem.style.display = labelConfig.showSubtitle && subtitleVal ? 'block' : 'none';
 
             const priceElem = document.getElementById('lbl-price');
@@ -630,11 +643,11 @@
                         width: 1.6,
                         height: labelConfig.barcodeHeight,
                         displayValue: true,
-                        fontSize: 10,
+                        fontSize: labelConfig.fontSizeBarcodeDigits,
                         margin: 2
                     });
                 } catch(e) {
-                    JsBarcode(svg, barcodeVal, { format: 'CODE128', width: 1.6, height: labelConfig.barcodeHeight, displayValue: true, fontSize: 10, margin: 2 });
+                    JsBarcode(svg, barcodeVal, { format: 'CODE128', width: 1.6, height: labelConfig.barcodeHeight, displayValue: true, fontSize: labelConfig.fontSizeBarcodeDigits, margin: 2 });
                 }
             }
         }
@@ -679,7 +692,7 @@
                         labelCard.style.height = `${labelConfig.height}mm`;
 
                         const titleDiv = labelConfig.showTitle ? `<div style="font-size:${labelConfig.fontSizeTitle}pt" class="font-bold text-slate-900 truncate w-full px-0.5 leading-tight">${tTitle}</div>` : '';
-                        const subDiv = (labelConfig.showSubtitle && sSub) ? `<div style="font-size:${labelConfig.fontSizeTitle}pt" class="font-bold text-slate-900 truncate w-full px-0.5 leading-tight">${sSub}</div>` : '';
+                        const subDiv = (labelConfig.showSubtitle && sSub) ? `<div style="font-size:${labelConfig.fontSizeSubtitle}pt" class="font-bold text-slate-900 truncate w-full px-0.5 leading-tight">${sSub}</div>` : '';
                         const priceDiv = (labelConfig.showPrice && pPrice) ? `<div style="font-size:${labelConfig.fontSizePrice}pt" class="font-extrabold text-slate-900 w-full px-0.5 leading-tight border-t border-slate-200 pt-0.5">قیمت: ${pPrice} تومان</div>` : '';
 
                         const barcodeSvgId = `print-bc-${rIdx}-${q}`;
@@ -698,9 +711,9 @@
                             const svgObj = document.getElementById(barcodeSvgId);
                             if (svgObj && bCode) {
                                 try {
-                                    JsBarcode(svgObj, bCode, { format: labelConfig.barcodeType === 'QR' ? 'CODE128' : labelConfig.barcodeType, width: 1.5, height: labelConfig.barcodeHeight, displayValue: true, fontSize: 8, margin: 1 });
+                                    JsBarcode(svgObj, bCode, { format: labelConfig.barcodeType === 'QR' ? 'CODE128' : labelConfig.barcodeType, width: 1.5, height: labelConfig.barcodeHeight, displayValue: true, fontSize: labelConfig.fontSizeBarcodeDigits, margin: 1 });
                                 } catch(e) {
-                                    JsBarcode(svgObj, bCode, { format: 'CODE128', width: 1.5, height: labelConfig.barcodeHeight, displayValue: true, fontSize: 8, margin: 1 });
+                                    JsBarcode(svgObj, bCode, { format: 'CODE128', width: 1.5, height: labelConfig.barcodeHeight, displayValue: true, fontSize: labelConfig.fontSizeBarcodeDigits, margin: 1 });
                                 }
                             }
                         }, 10);
